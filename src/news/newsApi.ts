@@ -1,3 +1,4 @@
+import {ApiError, apiGet} from "../api/apiClient";
 import type {Language} from "../i18n/translations";
 
 export type NewsItem = {
@@ -17,25 +18,15 @@ export type NewsPage = {
 
 export class NewsNotFoundError extends Error {}
 
-const REQUEST_TIMEOUT = 8000;
-
-const get = async <T>(path: string, params: Record<string, string>): Promise<T> => {
-    const response = await fetch(`${import.meta.env.VITE_API_URL}/public/news${path}?${new URLSearchParams(params)}`, {
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT),
-    });
-    if (response.status === 404) {
-        throw new NewsNotFoundError();
-    }
-    if (!response.ok) {
-        throw new Error(`News request failed with status ${response.status}`);
-    }
-    return response.json();
-};
+const query = (params: Record<string, string>) => new URLSearchParams(params).toString();
 
 export const fetchNews = (language: Language, page: number, size: number) => (
-    get<NewsPage>("", {language: language.toUpperCase(), page: String(page), size: String(size)})
+    apiGet<NewsPage>(`/public/news?${query({language: language.toUpperCase(), page: String(page), size: String(size)})}`)
 );
 
 export const fetchNewsItem = (newsId: string, language: Language) => (
-    get<NewsItem>(`/${encodeURIComponent(newsId)}`, {language: language.toUpperCase()})
+    apiGet<NewsItem>(`/public/news/${encodeURIComponent(newsId)}?${query({language: language.toUpperCase()})}`)
+        .catch((error: unknown) => {
+            throw error instanceof ApiError && [400, 404].includes(error.status) ? new NewsNotFoundError() : error;
+        })
 );

@@ -3,13 +3,17 @@ import ShipmentTracker from "../components/ShipmentTracker";
 import {usePageTitle} from "../components/usePageTitle";
 import LatestNews from "../news/LatestNews";
 
-export default function HomePage() {
+type HomePageProps = {
+    emailFunctions?: boolean;
+};
+
+export default function HomePage({emailFunctions}: HomePageProps) {
     usePageTitle();
     return (
         <>
             <ShipmentTracker/>
-            <ClientFunctions/>
-            <div className="pt-12"><LatestNews/></div>
+            <ClientFunctions emailFunctions={emailFunctions}/>
+            <div className="pt-12 empty:hidden"><LatestNews/></div>
         </>
     );
 }

@@ -1,47 +1,50 @@
 import {useState} from "react";
-import {Link} from "react-router-dom";
-import {emailFunctionsEnabled, managerLinks} from "../config/links";
+import {Link, NavLink} from "react-router-dom";
+import {emailFunctionsEnabled} from "../config/links";
 import {useLanguage} from "../i18n/LanguageProvider";
+import ThemeToggle from "../theme/ThemeToggle";
 import LanguageSelect from "./LanguageSelect";
+import LoginMenu from "./LoginMenu";
 
 type SiteHeaderProps = {
     emailFunctions?: boolean;
 };
 
-const LINK_CLASS = "rounded-lg px-3 py-2.5 font-medium hover:bg-surface hover:text-primary";
+const LINK_CLASS = "rounded-lg px-3 py-2.5 font-medium whitespace-nowrap hover:bg-surface hover:text-primary aria-[current=page]:text-primary";
 
 export default function SiteHeader({emailFunctions = emailFunctionsEnabled}: SiteHeaderProps) {
-    const {language, texts} = useLanguage();
+    const {texts} = useLanguage();
     const [menuOpen, setMenuOpen] = useState(false);
-    const links = managerLinks(language);
     const closeMenu = () => setMenuOpen(false);
+    const pages = [
+        {to: "/track", label: texts.nav.track},
+        ...(emailFunctions ? [
+            {to: "/return", label: texts.nav.returnRequest},
+            {to: "/change-data", label: texts.nav.changeData},
+        ] : []),
+        {to: "/news", label: texts.nav.news},
+    ];
 
     return (
-        <header className="border-b border-line bg-card">
-            <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3 sm:gap-x-3 sm:px-5">
-                <Link aria-label={`Manager, ${texts.nav.home}`} className="mr-auto flex items-center gap-2.5 text-lg font-semibold md:mr-4" onClick={closeMenu} to="/">
+        <header className="border-b border-line bg-card print:hidden">
+            <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-2 px-4 py-3 sm:gap-x-3 sm:px-5">
+                <Link aria-label={`Manager, ${texts.nav.home}`} className="mr-auto flex items-center gap-2.5 text-lg font-semibold lg:mr-3" onClick={closeMenu} to="/">
                     <img alt="" className="size-8" height="32" src="/favicon.svg" width="32"/>
-                    <span className="max-[374px]:hidden">Manager</span>
+                    <span className="max-[359px]:hidden">Manager</span>
                 </Link>
-                <nav aria-label={texts.nav.label} className={`${menuOpen ? "grid" : "hidden"} order-last w-full md:order-none md:mr-auto md:flex md:w-auto`} id="main-navigation">
-                    <a className={LINK_CLASS} href={links.track}>{texts.nav.track}</a>
-                    {emailFunctions ? (
-                        <>
-                            <a className={LINK_CLASS} href={links.returnRequest}>{texts.nav.returnRequest}</a>
-                            <a className={LINK_CLASS} href={links.changeData}>{texts.nav.changeData}</a>
-                        </>
-                    ) : null}
-                    <Link className={LINK_CLASS} onClick={closeMenu} to="/news">{texts.nav.news}</Link>
+                <nav aria-label={texts.nav.label} className={`${menuOpen ? "grid" : "hidden"} order-last w-full lg:order-none lg:mr-auto lg:flex lg:w-auto`} id="main-navigation">
+                    {pages.map(({to, label}) => <NavLink className={LINK_CLASS} key={to} onClick={closeMenu} to={to}>{label}</NavLink>)}
                 </nav>
-                <LanguageSelect/>
-                <a className="flex h-10 items-center whitespace-nowrap rounded-lg bg-primary px-3 text-sm sm:px-4 font-semibold text-white transition-colors hover:bg-primary-hover" href={links.login}>
-                    {texts.nav.login}
-                </a>
+                <div className={`${menuOpen ? "flex" : "hidden"} order-last w-full gap-2 px-3 pt-1 sm:order-none sm:flex sm:w-auto sm:p-0`}>
+                    <ThemeToggle/>
+                    <LanguageSelect/>
+                </div>
+                <LoginMenu/>
                 <button
                     aria-controls="main-navigation"
                     aria-expanded={menuOpen}
                     aria-label={menuOpen ? texts.nav.closeMenu : texts.nav.openMenu}
-                    className="flex size-10 items-center justify-center rounded-lg border border-line md:hidden"
+                    className="flex size-10 items-center justify-center rounded-lg border border-line lg:hidden"
                     onClick={() => setMenuOpen((open) => !open)}
                     type="button"
                 >

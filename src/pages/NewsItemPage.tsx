@@ -56,7 +56,7 @@ export default function NewsItemPage() {
                 {state === "error" ? <p className="mb-3 text-danger">{texts.news.error}</p> : null}
             </div>
             {state === "error" ? (
-                <button className="h-11 rounded-xl border border-line-strong bg-card px-5 font-medium hover:border-primary" onClick={load} type="button">{texts.news.retry}</button>
+                <button className="button-secondary" onClick={load} type="button">{texts.news.retry}</button>
             ) : null}
         </article>
     );

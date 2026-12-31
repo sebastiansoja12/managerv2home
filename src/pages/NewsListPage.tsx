@@ -58,7 +58,7 @@ export default function NewsListPage() {
                 {state === "error" ? <p className="mb-3 text-danger">{texts.news.error}</p> : null}
             </div>
             {state === "error" || (state === "ready" && hasMore) ? (
-                <button className="h-11 rounded-xl border border-line-strong bg-card px-5 font-medium hover:border-primary" onClick={() => load(nextPage)} type="button">
+                <button className="button-secondary" onClick={() => load(nextPage)} type="button">
                     {state === "error" ? texts.news.retry : texts.news.more}
                 </button>
             ) : null}

@@ -6,6 +6,15 @@
     <meta name="theme-color" content="#146cc3" />
     <meta name="description" content="Śledzenie przesyłek, aktualności i logowanie do systemu Manager." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      try {
+        var theme = localStorage.getItem("manager.home.theme");
+        document.documentElement.dataset.theme = theme === "light" || theme === "dark" ? theme
+          : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
     <title>Manager</title>
   </head>
   <body>

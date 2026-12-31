@@ -7,12 +7,12 @@ export default defineConfig({
     server: {
         port: 3001,
         strictPort: true,
-        proxy: {"/v1/api/public/news": "http://localhost:8080"},
+        proxy: {"/v1/api": "http://localhost:8080"},
     },
     test: {
         environment: "jsdom",
         globals: true,
         setupFiles: "./src/test/setup.ts",
-        env: {VITE_MANAGER_URL: "https://manager.test", VITE_EMAIL_FUNCTIONS_ENABLED: "false"},
+        env: {VITE_MANAGER_URL: "https://manager.test", VITE_API_URL: "/v1/api", VITE_EMAIL_FUNCTIONS_ENABLED: "false"},
     },
 });
